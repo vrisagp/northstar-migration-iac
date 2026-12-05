@@ -35,7 +35,7 @@ resource "azurerm_linux_web_app" "migration" {
     minimum_tls_version = "1.2"
 
     application_stack {
-      docker_image_name = "vrisagp/northstar-web:sha-e54655d3031f8da95d038c050e23a29dabac13af"
+      docker_image_name   = "vrisagp/northstar-web:sha-e54655d3031f8da95d038c050e23a29dabac13af"
       docker_registry_url = "https://ghcr.io"
     }
   }
