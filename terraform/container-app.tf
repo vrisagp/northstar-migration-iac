@@ -4,8 +4,6 @@ resource "azurerm_container_app_environment" "migration" {
   location            = azurerm_resource_group.migration.location
   resource_group_name = azurerm_resource_group.migration.name
 
-  logs_destination = "azure-monitor"
-
   tags = azurerm_resource_group.migration.tags
 }
 
