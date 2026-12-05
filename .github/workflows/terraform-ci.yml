@@ -3,22 +3,25 @@ name: Northstar Terraform CI
 
 on:
   push:
+    branches: [main]
     paths:
       - "terraform/**"
       - ".github/workflows/terraform-ci.yml"
+
   pull_request:
     paths:
       - "terraform/**"
       - ".github/workflows/terraform-ci.yml"
-  workflow_dispatch:
 
-permissions:
-  contents: read
+  workflow_dispatch:
 
 jobs:
   terraform-validate:
     name: Terraform Validation
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
 
     defaults:
       run:
@@ -36,8 +39,63 @@ jobs:
       - name: Check formatting
         run: terraform fmt -check -recursive
 
-      - name: Initialize Terraform
+      - name: Initialize without backend
         run: terraform init -backend=false -input=false -lockfile=readonly
 
       - name: Validate configuration
         run: terraform validate -no-color
+
+  terraform-plan:
+    name: Azure Terraform Plan
+    needs: terraform-validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    concurrency:
+      group: northstar-terraform-dev
+      cancel-in-progress: false
+
+    defaults:
+      run:
+        working-directory: terraform
+
+    env:
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: "true"
+      ARM_USE_AZUREAD: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.0"
+
+      - name: Login to Azure using OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify Azure connection
+        run: az account show --query "{Name:name,State:state}" -o table
+
+      - name: Initialize remote state
+        run: |
+          terraform init \
+            -backend-config="use_cli=false" \
+            -backend-config="use_oidc=true" \
+            -input=false \
+            -lockfile=readonly
+
+      - name: Terraform Plan
+        run: terraform plan -input=false -no-color -lock-timeout=120s
