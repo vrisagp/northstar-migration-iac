@@ -27,13 +27,13 @@ Docker/Kubernetes to Microsoft Azure.
    destination in the Express environment.
 
 ## Verification Results
-- Deployment: [PASS/FAIL]
-- Azure provisioning: [PASS/FAIL]
-- Application HTTPS URL: [INSERT]
-- HTTP response: [INSERT]
-- Terraform state: [PASS/FAIL]
-- Terraform drift check: [PASS/FAIL]
-- GitHub Actions CI: [PASS/FAIL]
+- Deployment: [PASS]
+- Azure provisioning: [PASS]
+- Application HTTPS URL: [https://ca-northstar-web.icywave-53e5d41b.canadacentral.azurecontainerapps.io]
+- HTTP response: [200]
+- Terraform state: [PASS]
+- Terraform drift check: [PASS]
+- GitHub Actions CI: [PASS]
 
 ## Rollback
 Restore the previously tested container image
@@ -50,8 +50,8 @@ ghcr.io/vrisagp/northstar-web:sha-e54655d3031f8da95d038c050e23a29dabac13af
 - Monitor actual spending in Azure Cost Management
 
 ## Outcome
-Status: [SUCCESS/BLOCKED]
-Completed: [DATE]
+Status: [SUCCESS]
+Completed: [2026/12/05]
 ```
 
 Commit the report with a message such as `Document Northstar Azure migration and verification results`.
